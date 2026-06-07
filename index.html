@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Работа со строками в Julia</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Times New Roman', sans-serif;
+            line-height: 1.6;
+            color: #1a1a2e;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #6b21a5 100%);
+            padding: 20px;
+            font-size: 1.2rem;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            padding: 40px 50px;
+            animation: fadeInUp 0.8s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: #4B0082;
+            text-align: center;
+            border-top: 3px solid #9370db;
+            border-bottom: 3px solid #9370DB;
+            border-left: 10px solid #9370DB;
+            border-right: 3px solid #9370DB;
+            border-radius: 25px;
+            margin-bottom: 10px;
+            font-weight: 450;
+            font-family: "Bookman Old Style";
+            background: white;
+            padding: 15px 20px;
+            transition: all 0.3s ease;
+        }
+
+        h1:hover {
+            transform: scale(1.02);
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            padding-left: 25px;
+            font-size: 1rem;
+            animation: fadeInLeft 0.6s ease-out 0.2s both;
+        }
+
+        @keyframes fadeInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        h2 {
+            font-size: 1.7rem;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            color: #191970;
+            padding-bottom: 5px;
+            border-bottom: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        h2:hover {
+            color: #4B0082;
+            padding-left: 15px;
+            border-bottom-color: #9370DB;
+        }
+
+        h2::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #9370DB, #4B0082);
+            transition: width 0.4s ease;
+        }
+
+        h2:hover::before {
+            width: 100%;
+        }
+
+        p {
+            margin-bottom: 15px;
+            color: #2d3436;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .code-block {
+            background: #23043b;
+            color: #ffffff;
+            padding: 20px;
+            border-radius: 12px;
+            overflow-x: auto;
+            font-family: 'Fira Code', 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            margin: 20px 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(147, 112, 219, 0.3);
+            transition: all 0.3s ease;
+            animation: fadeInScale 0.5s ease-out;
+        }
+
+        .code-block:hover {
+            transform: translateX(8px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            border-color: r
+16:29
+
+
+gba(147, 112, 219, 0.6);
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .code-block code {
+            color: #50fa7b;
+        }
+
+        .comment {
+            color: #b8caec;
+        }
+
+        .output {
+            background: #f6e3e6;
+            padding: 12px 20px;
+            border-left: 4px solid #cb3c33;
+            margin: 10px 0 20px 0;
+            border-radius: 12px;
+            color: #2c3e66;
+            font-size: 1rem;
+            border: 1px solid rgba(203, 60, 51, 0.2);
+            border-left-width: 4px;
+            transition: all 0.3s ease;
+            animation: slideInRight 0.5s ease-out;
+        }
+
+        .output:hover {
+            transform: translateX(5px);
+            background: #fce4ec;
+        }
+
+        .note {
+            background: #e7f3ff;
+            padding: 12px 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            border: 1px solid rgba(30, 136, 229, 0.2);
+            border-left: 4px solid #1e88e5;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            animation: slideInRight 0.5s ease-out 0.1s both;
+        }
+
+        .note:hover {
+            transform: translateX(5px);
+            background: #dbeafe;
+        }
+
+        .warning {
+            background: #fff3e0;
+            padding: 12px 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            border: 1px solid rgba(243, 156, 18, 0.2);
+            border-left: 4px solid #f39c12;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            animation: slideInRight 0.5s ease-out 0.2s both;
+        }
+
+        .warning:hover {
+            transform: translateX(5px);
+            background: #ffecb3;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .links {
+            margin-top: 40px;
+            padding: 25px;
+            background: #f1f3f5;
+            border-radius: 16px;
+            border: 1px solid rgba(147, 112, 219, 0.2);
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.6s ease-out 0.3s both;
+        }
+
+        .links:hover {
+            background: #e9ecef;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .links h3 {
+            margin-bottom: 15px;
+            color: #2c3e66;
+        }
+
+        .links a {
+            display: inline-block;
+            margin-right: 20px;
+            margin-bottom: 10px;
+            color: #731eb4;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .links a::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #9370DB, #4B0082);
+            transition: width 0.3s ease;
+        }
+
+        .links a:hover {
+            color: #4B0082;
+            transform: translateX(3px);
+        }
+
+        .links a:hover::after {
+            width: 100%;
+        }
+
+        @keyframes bounceIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.3);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.05);
+            }
+            70% {
+                transform: scale(0.98);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        hr {
+            margin: 30px 0;
+            border: none;
+            height: 2px;
+            background:
+16:29
+linear-gradient(90deg, transparent, #9370DB, #4B0082, #9370DB, transparent);
+            animation: expandWidth 0.8s ease-out;
+        }
+
+        @keyframes expandWidth {
+            from {
+                width: 0;
+                opacity: 0;
+            }
+            to {
+                width: 100%;
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .container {
+                padding: 20px;
+            }
+            h1 {
+                font-size: 1.8rem;
+                padding: 10px;
+            }
+            .code-block:hover {
+                transform: translateX(0);
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Работа со строками в Julia</h1>
+
+    <h2>1. Тип String и неизменяемость</h2>
+    <p>Строки в Julia представляются типом <code>String</code> (наследник <code>AbstractString</code>). Они <strong>неизменяемы (immutable)</strong> — после создания их нельзя изменить. Строки поддерживают полный набор символов <strong>Unicode</strong> (русские буквы, иероглифы, эмодзи).<br>
+    <code>isempty(str)</code> - функция проверки на пустую строку. </p>
+
+    <div class="code-block">
+        <code>
+            <span class="comment"># Создание строк</span><br>
+            s1 = ""                      <span class="comment"># пустая строка</span><br>
+            s2 = string()                <span class="comment"># тоже пустая строка</span><br>
+            s3 = "Привет, мир!"          <span class="comment"># строка с русскими символами</span><br>
+            s4 = """Многострочная<br>
+            строка<br>
+            в Julia"""                   <span class="comment"># тройные кавычки</span><br>
+            <br>
+            <span class="comment"># Проверка длины и пустоты</span><br>
+            println(length(s1))          <span class="comment"># 0</span><br>
+            println(isempty(s1))         <span class="comment"># true</span>
+        </code>
+    </div>
+
+    <div class="output">
+        💡   <strong>Важно:</strong> длина строки (<code>length</code>) — это количество символов. Пустая строка имеет длину 0.
+    </div>
+
+    <h2>2. Индексация в строках</h2>
+    <p><strong>Индексация начинается с 1</strong> (как и все коллекции в Julia). Однако из‑за Unicode один символ может занимать несколько байт, поэтому обращение по индексу <code>s[2]</code> может вызвать ошибку, если второй байт не является началом символа. Так, для каждого символа английского алфавита отводится по одному байту, а для символов русского алфавита — по два байта. Символ ∑ в кодировке Unicode (U+2211) занимает три байта, а символы эмодзи могут занимать от трех байтов и более.</p>
+
+    <div class="code-block">
+        <code>
+            s = "Привет"<br>
+            println(s[1])       <span class="comment"># 'П' (U+041F)</span><br>
+            <span class="comment"># println(s[2]) # StringIndexError: invalid index [2]</span><br>
+            <br>
+            <span class="comment"># Правильный способ — перебор символов</span><br>
+            for c in s<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;println(c)<br>
+            end<br>
+            <br>
+            <span class="comment"># Латинские символы — по одному байту</span><br>
+            println("ABC"[2])    <span class="comment"># 'B' — работает без ошибок</span>
+        </code>
+    </div>
+
+    <div class="note">
+        ✅ <strong>Правило:</strong> напрямую по индексу можно брать только символы ASCII (латиница, цифры). Для Unicode‑строк используйте перебор (<code>for c in str</code>).
+    </div>
+
+    <h2>3. Функции <code>length</code> и <code>sizeof</code></h2>
+    <p><code>length(str)</code> — возвращает <strong>количество символов</strong> в строке.<br>
+        <code>sizeof(str)</code> — возвращает размер в <strong>байтах</strong> (сколько памяти занимает строка).</p>
+
+    <div class="code-block">
+        <code>
+            str = "Привет!"<br>
+            println(length(str))    <span class="comment"># 7 символов</span>
+16:29
+<br>
+            println(sizeof(str))    <span class="comment"># 13 байт</span><br>
+            <br>
+            eng = "Hello"<br>
+            println(length(eng))    <span class="comment"># 5</span><br>
+            println(sizeof(eng))    <span class="comment"># 5</span><br>
+            <br>
+            s = "П\t\n"<br>
+            print(s)                <span class="comment"># П</span><br>
+            sizeof(s)               <span class="comment"># 5</span><br>
+            length(s)               <span class="comment"># 4</span>
+        </code>
+    </div>
+
+    <div class="warning">
+        ⚠️   <strong>Внимание:</strong> для строки <code>"П\t\n"</code> функция <code>length</code> возвращает <strong>4</strong> (символы: 'П', табуляция, новая строка), а <code>sizeof</code> возвращает <strong>5</strong> (2 байта для 'П' + 1 для \t + 1 для \n). При использовании <code>sizeof(str)</code> получаем общее количество байтов, необходимое для хранения строки.
+    </div>
+
+    <h2>4. Функции <code>ascii</code> и <code>isascii</code></h2>
+    <p><code>ascii(str)</code> — преобразует строку в тип <code>String</code> и проверяет, содержит ли она только данные ASCII. В противном случае вызывает <code>ArgumentError</code> — ошибку с указанием позиции первого байта не в кодировке ASCII.<br>
+        <code>isascii(str)</code> — проверяет, состоит ли строка только из ASCII‑символов (возвращает <code>true/false</code>).</p>
+
+    <div class="code-block">
+        <code>
+            ascii("Hello!")              <span class="comment"># "Hello!"</span><br>
+            <span class="comment"># ascii("1 + 2 = три")  # ArgumentError: invalid ASCII at index 9</span><br>
+            <br>
+            isascii("Hello!")            <span class="comment"># true</span><br>
+            isascii("Привет!")           <span class="comment"># false</span><br>
+            isascii('∑')                 <span class="comment"># false</span>
+        </code>
+    </div>
+
+    <div class="note">
+        📘   <strong>Совет:</strong> для проверки, является ли строка ASCII, используйте функцию <code>isascii(str)</code>, которая возвращает логическое значение. Данную функцию можно использовать как для строк, так и для символов.
+    </div>
+
+    <h2>5. Пример перебора символов</h2>
+    <div class="code-block">
+        <code>
+            s = "Julia ∑ →"<br>
+            for (i, c) in enumerate(s)<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;println("Индекс: $i, символ: $c")<br>
+            end<br>
+            <span class="comment"># enumerate вернёт корректные индексы</span>
+        </code>
+    </div>
+
+    <hr>
+
+    <div class="links">
+        <h3>🔗   Официальные ресурсы и документация</h3>
+        <a href="https://docs.julialang.org/en/v1/manual/strings/" target="_blank">📖   Документация Julia: Strings</a>
+        <a href="https://docs.julialang.org/en/v1/base/strings/" target="_blank">⚙️   Стандартная библиотека строк</a>
+        <a href="https://julialang.org/learning/" target="_blank">🎓 Julia Academy — обучение</a>
+    </div>
+</div>
+</body>
+</html>
